@@ -227,7 +227,7 @@
     "marked": "17.0.2",
     "monaco-editor": "0.53.0",
     "monacopilot": "1.2.12",
-    "mongodb": "7.1.0",
+    "mongodb": "7.10.1",
     "next": "16.4.6",
     "next-auth": "4.24.15",
     "next-intl": "4.11.0",
@@ -256,7 +256,7 @@
     "tiktoken": "1.0.22",
     "weaviate-ts-client": "2.2.0",
     "winston": "3.19.0",
-    "ws": "8.21.3",
+    "ws": "8.23.3",
     "zod": "4.6.7",
     "zustand": "5.0.11"
   },
