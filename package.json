@@ -331,7 +331,7 @@
     "dotenv": "17.3.1",
     "esbuild-loader": "4.4.2",
     "eslint": "10.15.0",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "globals": "17.3.0",
     "hi-base32": "0.5.1",
