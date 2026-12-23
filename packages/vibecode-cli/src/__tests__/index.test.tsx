@@ -3,9 +3,6 @@ import { render } from 'ink-testing-library';
 import { App } from '../index';
 import { glob } from 'tinyglobby';
 
-// Mock the ESM-only Kubernetes client, which Jest cannot load under CommonJS
-jest.mock('@kubernetes/client-node', () => ({ KubeConfig: jest.fn(), CoreV1Api: jest.fn() }));
-
 // Mock tinyglobby since the fly-status command uses it
 jest.mock('tinyglobby', () => ({
   glob: jest.fn(),

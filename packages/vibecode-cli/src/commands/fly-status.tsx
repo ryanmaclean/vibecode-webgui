@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Text, Box } from 'ink';
 import { glob } from 'tinyglobby';
-import * as TOML from '@ltd/j-toml';
+import { parse as parseToml } from 'smol-toml';
 import fs from 'fs';
 import axios from 'axios';
 
@@ -18,7 +18,7 @@ export const findFlyTomlFiles = async (): Promise<string[]> => {
 export const parseFlyToml = (filePath: string): string | null => {
   try {
     const content = fs.readFileSync(filePath, 'utf-8');
-    const data = TOML.parse(content, 1.0, '\n');
+    const data = parseToml(content);
     return typeof data.app === 'string' ? data.app : null;
   } catch (error) {
     return null;

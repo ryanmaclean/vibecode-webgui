@@ -52,6 +52,38 @@ describe('Fly Status Command', () => {
     });
   });
 
+  describe('parseFlyToml', () => {
+    it('returns the app name from a typical fly.toml', () => {
+      mockedFs.readFileSync.mockReturnValue(
+        '# fly.toml\napp = "my-app"\nprimary_region = "ord"\n\n[build]\n  dockerfile = "Dockerfile"\n\n[[services]]\n  internal_port = 8080\n  protocol = "tcp"\n',
+      );
+      expect(parseFlyToml('fly.toml')).toBe('my-app');
+    });
+
+    it('supports TOML 1.0 values (inline tables, arrays, multi-line strings, dates)', () => {
+      mockedFs.readFileSync.mockReturnValue(
+        'app = \'literal-app\'\nbuilt = 1979-05-27T07:32:00Z\nports = [80, 443]\nenv = { A = "1", B = "2" }\nnote = """\nline1\nline2"""\n',
+      );
+      expect(parseFlyToml('fly.toml')).toBe('literal-app');
+    });
+
+    it('returns null when app is missing or not a string', () => {
+      mockedFs.readFileSync.mockReturnValue('primary_region = "ord"\n');
+      expect(parseFlyToml('fly.toml')).toBeNull();
+      mockedFs.readFileSync.mockReturnValue('app = 5\n');
+      expect(parseFlyToml('fly.toml')).toBeNull();
+    });
+
+    it('returns null for invalid TOML or an unreadable file', () => {
+      mockedFs.readFileSync.mockReturnValue('app = = broken');
+      expect(parseFlyToml('fly.toml')).toBeNull();
+      mockedFs.readFileSync.mockImplementation(() => {
+        throw new Error('ENOENT');
+      });
+      expect(parseFlyToml('fly.toml')).toBeNull();
+    });
+  });
+
   describe('FlyStatus Component', () => {
     it('should render the live status of applications', async () => {
       mockedGlob.mockResolvedValue(['fly.toml']);

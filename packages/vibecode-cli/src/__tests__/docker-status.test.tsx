@@ -1,21 +1,17 @@
 import React from 'react';
 import { render } from 'ink-testing-library';
 import DockerStatus, { getDockerContainerStatus } from '../commands/docker-status';
-import Docker from 'dockerode';
+import { listContainers } from '../lib/docker-client';
 
-// Mock the dockerode library
-jest.mock('dockerode');
+jest.mock('../lib/docker-client');
 
-const mockedDocker = Docker as jest.MockedClass<typeof Docker>;
+const mockedList = listContainers as jest.MockedFunction<typeof listContainers>;
 
 describe('Docker Status Command', () => {
   const mockListContainers = jest.fn();
 
   beforeEach(() => {
-    // Mock the implementation of the Docker class
-    mockedDocker.mockImplementation(() => ({
-      listContainers: mockListContainers,
-    } as any));
+    mockedList.mockImplementation(() => mockListContainers());
   });
 
   afterEach(() => {

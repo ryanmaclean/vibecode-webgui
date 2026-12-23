@@ -6,27 +6,14 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ALLOWED = new Set([
-  'MIT',
-  'MIT-0',
-  'ISC',
-  'Apache-2.0',
-  'BSD-2-Clause',
-  'BSD-3-Clause',
-  '0BSD',
-  'Python-2.0',
-  'CC0-1.0',
-]);
-
-// Packages accepted individually. Keep this list short and explain each entry.
-const EXCEPTIONS = {
-  // Not on the allowlist; each needs an explicit licence decision.
-  // LGPL-3.0, TOML parser used by fly-status.
-  '@ltd/j-toml': 'LGPL-3.0',
-  // Unlicense, transitive deps of dockerode.
-  'stream-buffers': 'Unlicense',
-  tweetnacl: 'Unlicense',
-};
+// Licences accepted for shipped code. An SPDX OR-expression passes if one of its
+// options is on this list (for example "(MIT OR CC0-1.0)" is taken as MIT).
+// LGPL, GPL, AGPL and every other licence fail the check.
+//
+// There is deliberately no per-package exception list. A package outside this
+// list needs a recorded owner approval first; add the licence here (or an
+// exception) only in the same change that links that approval.
+const ALLOWED = new Set(['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause']);
 
 const root = path.resolve(__dirname, '..');
 const out = execFileSync('npm', ['ls', '--omit=dev', '--all', '--parseable', '--long'], {
@@ -57,7 +44,7 @@ const bad = [];
 for (const dir of pkgDirs) {
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
   const lic = licenceOf(pkg) || 'UNKNOWN';
-  const ok = expressionAllowed(lic) || EXCEPTIONS[pkg.name] === lic;
+  const ok = expressionAllowed(lic);
   rows.push({ name: pkg.name, version: pkg.version, license: lic, ok });
   if (!ok) bad.push(`${pkg.name}@${pkg.version}: ${lic}`);
 }

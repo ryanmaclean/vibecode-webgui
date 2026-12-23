@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Text, Box } from 'ink';
-import Docker from 'dockerode';
+import { listContainers } from '../lib/docker-client';
 
 interface ContainerStatus {
   id: string;
@@ -15,8 +15,7 @@ interface ContainerStatus {
  */
 export const getDockerContainerStatus = async (): Promise<ContainerStatus[]> => {
   try {
-    const docker = new Docker(); // Connects to the local Docker daemon via socket
-    const containers = await docker.listContainers();
+    const containers = await listContainers(); // Docker Engine API over the local socket (or DOCKER_HOST)
 
     return containers.map(container => ({
       id: container.Id.substring(0, 12),
