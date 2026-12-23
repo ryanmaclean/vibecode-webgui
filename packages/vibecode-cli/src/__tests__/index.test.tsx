@@ -1,10 +1,13 @@
 import React from 'react';
 import { render } from 'ink-testing-library';
 import { App } from '../index';
-import { glob } from 'glob';
+import { glob } from 'tinyglobby';
 
-// Mock glob since the fly-status command uses it
-jest.mock('glob', () => ({
+// Mock the ESM-only Kubernetes client, which Jest cannot load under CommonJS
+jest.mock('@kubernetes/client-node', () => ({ KubeConfig: jest.fn(), CoreV1Api: jest.fn() }));
+
+// Mock tinyglobby since the fly-status command uses it
+jest.mock('tinyglobby', () => ({
   glob: jest.fn(),
 }));
 
@@ -20,6 +23,6 @@ describe('CLI App Routing', () => {
   it('should render the FlyStatus component when passed the fly-status argument', () => {
     mockedGlob.mockResolvedValue([]);
     const { lastFrame } = render(<App args={['fly-status']} />);
-    expect(lastFrame()).toContain('Searching for fly.toml files...');
+    expect(lastFrame()).toContain('Checking Fly.io application status...');
   });
 });

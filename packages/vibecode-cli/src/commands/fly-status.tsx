@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Text, Box } from 'ink';
-import { glob } from 'glob';
-import { TOML } from '@ltd/j-toml';
+import { glob } from 'tinyglobby';
+import * as TOML from '@ltd/j-toml';
 import fs from 'fs';
 import axios from 'axios';
 
@@ -12,13 +12,13 @@ interface AppStatus {
 }
 
 export const findFlyTomlFiles = async (): Promise<string[]> => {
-  return glob('**/fly.toml', { ignore: '**/node_modules/**' });
+  return glob('**/fly.toml', { ignore: ['**/node_modules/**'], followSymbolicLinks: false });
 };
 
 export const parseFlyToml = (filePath: string): string | null => {
   try {
     const content = fs.readFileSync(filePath, 'utf-8');
-    const data = TOML.parse(content);
+    const data = TOML.parse(content, 1.0, '\n');
     return typeof data.app === 'string' ? data.app : null;
   } catch (error) {
     return null;

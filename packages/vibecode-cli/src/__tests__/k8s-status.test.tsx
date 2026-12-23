@@ -3,8 +3,11 @@ import { render } from 'ink-testing-library';
 import K8sStatus, { getK8sPodStatus } from '../commands/k8s-status';
 import * as k8s from '@kubernetes/client-node';
 
-// Mock the entire @kubernetes/client-node library
-jest.mock('@kubernetes/client-node');
+// Mock the @kubernetes/client-node library (ESM-only, so use a factory)
+jest.mock('@kubernetes/client-node', () => ({
+  KubeConfig: jest.fn(),
+  CoreV1Api: jest.fn(),
+}));
 
 const mockedK8s = k8s as jest.Mocked<typeof k8s>;
 
@@ -28,12 +31,10 @@ describe('K8s Status Command', () => {
   describe('getK8sPodStatus', () => {
     it('should return pod statuses on success', async () => {
       const mockPods = {
-        body: {
-          items: [
-            { metadata: { name: 'pod-1', creationTimestamp: new Date() }, status: { phase: 'Running', containerStatuses: [{ restartCount: 0 }] } },
-            { metadata: { name: 'pod-2', creationTimestamp: new Date() }, status: { phase: 'Succeeded', containerStatuses: [{ restartCount: 2 }] } },
-          ],
-        },
+        items: [
+          { metadata: { name: 'pod-1', creationTimestamp: new Date() }, status: { phase: 'Running', containerStatuses: [{ restartCount: 0 }] } },
+          { metadata: { name: 'pod-2', creationTimestamp: new Date() }, status: { phase: 'Succeeded', containerStatuses: [{ restartCount: 2 }] } },
+        ],
       };
       mockListNamespacedPod.mockResolvedValue(mockPods);
 
@@ -53,7 +54,7 @@ describe('K8s Status Command', () => {
 
   describe('K8sStatus Component', () => {
     it('should render the list of pods', async () => {
-      const mockPods = { body: { items: [{ metadata: { name: 'ui-pod-1' }, status: { phase: 'Running' } }] } };
+      const mockPods = { items: [{ metadata: { name: 'ui-pod-1' }, status: { phase: 'Running' } }] };
       mockListNamespacedPod.mockResolvedValue(mockPods);
 
       const { lastFrame } = render(<K8sStatus />);
