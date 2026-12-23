@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Text, Box } from 'ink';
-import * as k8s from '@kubernetes/client-node';
+import { listNamespacedPods } from '../lib/kube-client';
 
 interface PodStatus {
   name: string;
@@ -14,17 +14,13 @@ interface PodStatus {
  */
 export const getK8sPodStatus = async (namespace = 'default'): Promise<PodStatus[]> => {
   try {
-    const kc = new k8s.KubeConfig();
-    kc.loadFromDefault();
+    const items = await listNamespacedPods(namespace);
 
-    const k8sApi = kc.makeApiClient(k8s.CoreV1Api);
-    const res = await k8sApi.listNamespacedPod({ namespace });
-
-    return res.items.map(pod => ({
+    return items.map(pod => ({
       name: pod.metadata?.name || 'unknown',
       status: pod.status?.phase || 'unknown',
       restarts: pod.status?.containerStatuses?.reduce((acc, c) => acc + c.restartCount, 0) || 0,
-      age: pod.metadata?.creationTimestamp ? `${Math.round((Date.now() - pod.metadata.creationTimestamp.getTime()) / (1000 * 60))}m` : 'n/a',
+      age: pod.metadata?.creationTimestamp ? `${Math.round((Date.now() - new Date(pod.metadata.creationTimestamp).getTime()) / (1000 * 60))}m` : 'n/a',
     }));
   } catch (error) {
     // In a real app, you'd want more robust error handling
