@@ -1,12 +1,12 @@
 import React from 'react';
 import { render } from 'ink-testing-library';
-import { glob } from 'glob';
+import { glob } from 'tinyglobby';
 import fs from 'fs';
 import axios from 'axios';
 import FlyStatus, { findFlyTomlFiles, parseFlyToml, getFlyAppStatus } from '../commands/fly-status';
 
 // Mock libraries
-jest.mock('glob', () => ({ glob: jest.fn() }));
+jest.mock('tinyglobby', () => ({ glob: jest.fn() }));
 jest.mock('fs');
 jest.mock('axios');
 

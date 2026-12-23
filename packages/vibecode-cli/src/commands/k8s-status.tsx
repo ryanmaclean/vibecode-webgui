@@ -18,9 +18,9 @@ export const getK8sPodStatus = async (namespace = 'default'): Promise<PodStatus[
     kc.loadFromDefault();
 
     const k8sApi = kc.makeApiClient(k8s.CoreV1Api);
-    const res = await k8sApi.listNamespacedPod(namespace);
+    const res = await k8sApi.listNamespacedPod({ namespace });
 
-    return res.body.items.map(pod => ({
+    return res.items.map(pod => ({
       name: pod.metadata?.name || 'unknown',
       status: pod.status?.phase || 'unknown',
       restarts: pod.status?.containerStatuses?.reduce((acc, c) => acc + c.restartCount, 0) || 0,
