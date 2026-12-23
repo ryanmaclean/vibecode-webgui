@@ -244,7 +244,7 @@
     "react-dropzone": "14.4.0",
     "react-hook-form": "7.71.1",
     "react-resizable-panels": "4.6.4",
-    "react-router-dom": "7.18.4",
+    "react-router-dom": "7.18.8",
     "react-table": "7.8.0",
     "recharts": "3.11.3",
     "redis": "5.10.0",
